@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Além das Quatro Linhas | Quiz</title>
+
+    <link rel="stylesheet" href="./css/estilo.css">
+    <link rel="icon" href="./assets/icon/favicon2.ico">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+</head>
+
+<body class="pagina-questionario">
+
+    <!--header inicio-->
+    <div class="header">
+        <div class="container">
+            <h1 class="titulo">Além das Quatro Linhas</h1>
+            <ul class="navbar">
+                <li><a href="index.html#inicio">Início</a></li>
+                <li><a href="index.html#sobre">Sobre o projeto</a></li>
+                <li><a href="simulador.html">Simulação</a></li>
+                <li class="agora"><a href="#">Quiz</a></li>
+                <li><a href="login.html">Login</a></li>
+                <li><a href="cadastro.html">Cadastro</a></li>
+            </ul>
+        </div>
+    </div>
+    <!--header fim-->
+
+    <!--quiz inicio-->
+    <div class="quiz-secao">
+        <div class="container">
+            <div class="card card-quiz">
+                <h1>Quiz</h1>
+                <h2 id="questao">Carregando...</h2>
+
+                <div id="respostas-buttons"></div>
+
+                <button id="prox-btn">Próxima</button>
+            </div>
+        </div>
+    </div>
+    <!--quiz fim-->
+
+    <!--footer inicio-->
+    <div class="footer">
+        <div class="container">
+            <h4>Além das Quatro Linhas • Projeto individual</h4>
+        </div>
+    </div>
+    <!--footer fim-->
+
+    <script>
+        const questions = [
+            {
+                questao: "Quantas Libertadores o Flamengo tem?",
+                resposta: [
+                    { id: 1, Text: "1", correto: false },
+                    { id: 2, Text: "2", correto: false },
+                    { id: 3, Text: "3", correto: false },
+                    { id: 4, Text: "4", correto: true },
+                ]
+            },
+            {
+                questao: "Qual o ano de Criação do Flamengo?",
+                resposta: [
+                    { id: 1, Text: "1895", correto: true },
+                    { id: 2, Text: "1910", correto: false },
+                    { id: 3, Text: "2019", correto: false },
+                    { id: 4, Text: "1890", correto: false },
+                ]
+            },
+            {
+                questao: "Qual desses jogadores é ídolo do Flamengo?",
+                resposta: [
+                    { id: 1, Text: "Ronaldo Fênomeno", correto: false },
+                    { id: 2, Text: "Cristiano Ronaldo", correto: false },
+                    { id: 3, Text: "Zico", correto: true },
+                    { id: 4, Text: "Túlio Maravilha", correto: false },
+                ]
+            },
+            {
+                questao: "Qual desses é o estado de origem do Flamengo?",
+                resposta: [
+                    { id: 1, Text: "Espirito Santo", correto: false },
+                    { id: 2, Text: "Rio de Janeiro", correto: true },
+                    { id: 3, Text: "Bahia", correto: false },
+                    { id: 4, Text: "São Paulo", correto: false },
+                ]
+            },
+            {
+                questao: "Quantos torcedores o Flamengo tem?(www.portalcamisa12.com)",
+                resposta: [
+                    { id: 1, Text: "37 Milhões", correto: false },
+                    { id: 2, Text: "58 Milhões", correto: false },
+                    { id: 3, Text: "42 Milhões", correto: true },
+                    { id: 4, Text: "33 Milhões", correto: false },
+                ]
+            },
+        ];
+
+        const questaoelemento = document.getElementById("questao");
+        const botaoresposta = document.getElementById("respostas-buttons");
+        const proximo = document.getElementById("prox-btn");
+
+        let seqQuestao = 0;
+        let pontuacao = 0;
+
+        function inicio() {
+            seqQuestao = 0;
+            pontuacao = 0;
+            proximo.innerHTML = "Próxima";
+            showQuestao();
+        }
+
+        function resetState() {
+            proximo.style.display = "none";
+            while (botaoresposta.firstChild) {
+                botaoresposta.removeChild(botaoresposta.firstChild);
+            }
+        }
+
+        function showQuestao() {
+            resetState();
+            let currentquestion = questions[seqQuestao];
+            let questaoNo = seqQuestao + 1;
+            questaoelemento.innerHTML = questaoNo + ". " + currentquestion.questao;
+
+            currentquestion.resposta.forEach((resposta) => {
+                const button = document.createElement("button");
+                button.innerHTML = resposta.Text; // erro era aqui: estava "resposta.text"
+                button.dataset.id = resposta.id;
+                button.classList.add("btn");
+                button.addEventListener("click", selectAnswer);
+                botaoresposta.appendChild(button);
+            });
+        }
+
+        function selectAnswer(e) {
+            const resposta = questions[seqQuestao].resposta;
+            const correctResposta = resposta.filter((resposta) => resposta.correto == true)[0];
+
+            const selectBtn = e.target;
+            const iscorrect = selectBtn.dataset.id == correctResposta.id;
+
+            if (iscorrect) {
+                selectBtn.classList.add("correct");
+                pontuacao++;
+            } else {
+                selectBtn.classList.add("incorrect");
+            }
+
+            // trava todos os botões: só dá para marcar uma resposta por questão
+            Array.from(botaoresposta.children).forEach((button) => {
+                button.disabled = true;
+            });
+
+            // o botão "Próxima" só aparece depois que o usuário marcou uma resposta
+            proximo.style.display = "block";
+        }
+
+        function showScore() {
+            resetState();
+            questaoelemento.innerHTML = `Você acertou ${pontuacao} de ${questions.length}!`;
+            proximo.innerHTML = "Jogar Novamente";
+            proximo.style.display = "block";
+        }
+
+        function proxbotao() {
+            seqQuestao++;
+            if (seqQuestao < questions.length) {
+                showQuestao();
+            } else {
+                showScore();
+            }
+        }
+
+        proximo.addEventListener("click", () => {
+            if (seqQuestao < questions.length) {
+                proxbotao();
+            } else {
+                inicio();
+            }
+        });
+
+        inicio();
+    </script>
+</body>
+
+</html>
